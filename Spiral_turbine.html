@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archimedean Spiral Turbine - Dual-Mode Renewable Energy | Vraj</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Renewable energy color palette */
+            --renewable-green: #10b981;
+            --water-blue: #0ea5e9;
+            --wind-cyan: #06b6d4;
+            --energy-gold: #f59e0b;
+            --sustainability-lime: #84cc16;
+            --bg-dark: #0a0a0f;
+            --bg-darker: #050508;
+            --text-white: #ffffff;
+            --text-gray: #b0b0b0;
+            --text-dim: #808080;
+            --highlight-yellow: #fbbf24;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ANIMATED ENERGY BACKGROUND */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(245, 158, 11, 0.1) 0%, transparent 60%);
+            animation: energyPulse 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes energyPulse {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+            50% { transform: scale(1.05) rotate(1deg); opacity: 0.8; }
+            100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+        }
+
+        /* NAVIGATION */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--renewable-green), var(--water-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .social-icons a {
+            color: var(--text-gray);
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .social-icons a:hover {
+            color: var(--renewable-green);
+            transform: translateY(-3px);
+        }
+
+        .nav-center {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--renewable-green), var(--water-blue));
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-white);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* PROJECT HEADER */
+        .project-header {
+            padding: 10rem 3rem 4rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), transparent);
+        }
+
+        .project-header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--renewable-green), var(--energy-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .project-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .project-meta {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .meta-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-value {
+            font-size: 1.1rem;
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        /* SOLO PROJECT BADGE */
+        .solo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(245, 158, 11, 0.2));
+            border: 2px solid var(--renewable-green);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--energy-gold);
+        }
+
+        /* MAIN CONTENT */
+        .project-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 3rem;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .content-section h2 {
+            font-size: 2.2rem;
+            color: var(--renewable-green);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .content-section h2::before {
+            content: '';
+            width: 6px;
+            height: 40px;
+            background: linear-gradient(180deg, var(--renewable-green), var(--water-blue));
+            border-radius: 3px;
+        }
+
+        .content-section h3 {
+            font-size: 1.6rem;
+            color: var(--water-blue);
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .content-section p {
+            color: var(--text-gray);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .content-section ul, .content-section ol {
+            margin-left: 2rem;
+            color: var(--text-gray);
+            line-height: 2;
+        }
+
+        .content-section li {
+            margin-bottom: 0.8rem;
+        }
+
+        .content-section strong {
+            color: var(--energy-gold);
+            font-weight: 600;
+        }
+
+        /* DUAL MODE HIGHLIGHT */
+        .dual-mode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .mode-card {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(16, 185, 129, 0.1));
+            border: 2px solid var(--water-blue);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+            border-color: var(--renewable-green);
+        }
+
+        .mode-card h4 {
+            font-size: 1.5rem;
+            color: var(--renewable-green);
+            margin-bottom: 1rem;
+        }
+
+        .mode-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* SPECS HIGHLIGHT */
+        .specs-highlight {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .spec-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid var(--renewable-green);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .spec-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+            border-color: var(--energy-gold);
+        }
+
+        .spec-card h4 {
+            font-size: 1rem;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .spec-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--renewable-green);
+            margin: 0.5rem 0;
+        }
+
+        .spec-unit {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        /* IMAGE PLACEHOLDER */
+        .image-placeholder {
+            width: 100%;
+            min-height: 400px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(14, 165, 233, 0.1));
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .image-placeholder svg {
+            width: 80px;
+            height: 80px;
+            fill: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .image-placeholder p {
+            color: var(--text-dim);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .image-placeholder code {
+            color: var(--renewable-green);
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 1rem;
+        }
+
+        /* COMPONENT TABLE */
+        .component-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .component-table thead {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(14, 165, 233, 0.2));
+        }
+
+        .component-table th {
+            padding: 1.2rem;
+            text-align: left;
+            color: var(--text-white);
+            font-weight: 600;
+            font-size: 1.05rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .component-table td {
+            padding: 1.2rem;
+            color: var(--text-gray);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .component-table tbody tr {
+            transition: background 0.3s ease;
+        }
+
+        .component-table tbody tr:hover {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .component-table .component-name {
+            color: var(--renewable-green);
+            font-weight: 600;
+        }
+
+        /* CALCULATION BOX */
+        .calculation-box {
+            background: rgba(16, 185, 129, 0.05);
+            border-left: 4px solid var(--renewable-green);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            color: var(--text-white);
+            font-size: 1.05rem;
+        }
+
+        .calculation-box .calc-title {
+            color: var(--renewable-green);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* HIGHLIGHT BOX */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid var(--renewable-green);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 3rem 0;
+        }
+
+        .highlight-box h3 {
+            color: var(--renewable-green);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight-box p {
+            color: var(--text-white);
+            font-size: 1.1rem;
+            line-height: 1.9;
+        }
+
+        /* FEEDBACK SECTION */
+        .feedback-section {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-top: 3rem;
+        }
+
+        .feedback-section h2 {
+            color: var(--energy-gold);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-section p {
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            color: var(--text-white);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.9rem;
+            color: var(--text-white);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--energy-gold);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--renewable-green), var(--water-blue));
+            color: var(--text-white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            display: inline-block;
+            margin-top: 3rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--renewable-green), var(--water-blue));
+            color: var(--bg-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--bg-darker);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem 3rem 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        footer p {
+            color: var(--text-dim);
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        footer a {
+            color: var(--renewable-green);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--water-blue);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .social-icons {
+                order: 1;
+            }
+
+            .nav-center {
+                order: 2;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .project-header {
+                padding: 8rem 1.5rem 3rem;
+            }
+
+            .project-header h1 {
+                font-size: 2rem;
+            }
+
+            .project-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .project-meta {
+                gap: 1.5rem;
+            }
+
+            .project-content {
+                padding: 3rem 1.5rem;
+            }
+
+            .content-section {
+                padding: 2rem 1.5rem;
+            }
+
+            .content-section h2 {
+                font-size: 1.6rem;
+            }
+
+            .specs-highlight {
+                grid-template-columns: 1fr;
+            }
+
+            .dual-mode-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .component-table {
+                font-size: 0.85rem;
+            }
+
+            .component-table th,
+            .component-table td {
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="social-icons">
+            <a href="https://linkedin.com/in/vraj-patel-9376882a6/" target="_blank" aria-label="LinkedIn">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+            </a>
+            <a href="https://github.com/Vraj-ptl16" target="_blank" aria-label="GitHub">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                </svg>
+            </a>
+            <a href="mailto:patelvraj2529@gmail.com" aria-label="Email">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="nav-center">
+            <a href="index.html" class="logo">VRAJ</a>
+            <ul class="nav-links">
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#projects">Projects</a></li>
+                <li><a href="index.html#skills">Skills</a></li>
+                <li><a href="education.html">Education</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- PROJECT HEADER -->
+    <section class="project-header">
+        <h1>Archimedean Spiral Turbine</h1>
+        <p class="project-subtitle">Dual-Mode Renewable Energy System for Water & Wind Power Generation</p>
+        
+        <div class="solo-badge">SOLO PROJECT • SEMESTER 5</div>
+
+        <div class="project-meta">
+            <div class="meta-item">
+                <span class="meta-label">Project Type</span>
+                <span class="meta-value">Design Engineering</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Duration</span>
+                <span class="meta-value">Semester 5 (2025-2026)</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Role</span>
+                <span class="meta-value">Lead Designer</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Institution</span>
+                <span class="meta-value">L.D. College of Engineering</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="project-content">
+
+        <!-- PROJECT OVERVIEW -->
+        <section class="content-section">
+            <h2>Project Overview</h2>
+            <p>
+                The <strong>Archimedean Spiral Turbine</strong> is an innovative renewable energy solution designed to harness both water and wind power using the same geometric principle. Based on the ancient Archimedean screw mechanism, this dual-mode turbine can generate clean electricity from flowing water or wind energy, making it versatile for diverse geographical locations.
+            </p>
+            <p>
+                This project was developed as part of the <strong>Design Engineering</strong> curriculum at L.D. College of Engineering, Gujarat Technological University, focusing on sustainable energy systems, mechanical design optimization, and practical renewable energy applications.
+            </p>
+
+            <!-- DUAL MODE CARDS -->
+            <div class="dual-mode-grid">
+                <div class="mode-card">
+                    <div class="icon" style="color: var(--water-blue);">💧</div>
+                    <h4>Water Mode Operation</h4>
+                    <p style="color: var(--text-gray); margin-top: 1rem;">
+                        Harnesses kinetic energy from flowing water in rivers, canals, or irrigation channels. Ideal for low-head hydropower applications with minimal environmental impact.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <div class="icon" style="color: var(--wind-cyan);">🌬️</div>
+                    <h4>Wind Mode Operation</h4>
+                    <p style="color: var(--text-gray); margin-top: 1rem;">
+                        Converts wind kinetic energy into rotational motion. Spiral blade geometry captures wind efficiently across varying speeds and directions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- KEY SPECS -->
+            <div class="specs-highlight">
+                <div class="spec-card">
+                    <h4>Spiral Pitch</h4>
+                    <div class="spec-value">30°</div>
+                    <div class="spec-unit">Optimized Angle</div>
+                </div>
+                <div class="spec-card">
+                    <h4>Blade Diameter</h4>
+                    <div class="spec-value">1.2</div>
+                    <div class="spec-unit">meters</div>
+                </div>
+                <div class="spec-card">
+                    <h4>Efficiency</h4>
+                    <div class="spec-value">65-75%</div>
+                    <div class="spec-unit">Energy Conversion</div>
+                </div>
+                <div class="spec-card">
+                    <h4>Material</h4>
+                    <div class="spec-value">PVC</div>
+                    <div class="spec-unit">Lightweight & Durable</div>
+                </div>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: Turbine Overview -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Complete Archimedean spiral turbine assembly showing spiral blade geometry</p>
+                <code><!-- Filename: archimedean-turbine-full-view.jpg --></code>
+            </div>
+        </section>
+
+        <!-- PROBLEM STATEMENT -->
+        <section class="content-section">
+            <h2>Problem Statement & Objectives</h2>
+
+            <h3>The Energy Challenge</h3>
+            <p>
+                Conventional renewable energy systems face several limitations:
+            </p>
+            <ul>
+                <li><strong>Single-mode operation:</strong> Most turbines work only with water OR wind, limiting deployment flexibility</li>
+                <li><strong>High installation costs:</strong> Large-scale hydro and wind farms require significant capital investment</li>
+                <li><strong>Environmental impact:</strong> Dams disrupt ecosystems; large wind turbines affect bird populations</li>
+                <li><strong>Geographic constraints:</strong> Limited to specific locations with high water flow or consistent wind</li>
+                <li><strong>Maintenance complexity:</strong> Traditional turbines require specialized maintenance and downtime</li>
+            </ul>
+
+            <h3>Design Objectives</h3>
+            <ol>
+                <li>Design a dual-mode turbine capable of operating efficiently with both water and wind energy</li>
+                <li>Optimize spiral blade geometry for maximum energy capture across variable flow conditions</li>
+                <li>Minimize environmental impact through low-head operation and eco-friendly design</li>
+                <li>Create a scalable, cost-effective solution suitable for rural and off-grid applications</li>
+                <li>Develop a complete CAD model using SolidWorks for manufacturability analysis</li>
+                <li>Calculate theoretical power output and efficiency under realistic operating conditions</li>
+                <li>Evaluate structural integrity and material selection for long-term durability</li>
+            </ol>
+        </section>
+
+        <!-- WORKING PRINCIPLE -->
+        <section class="content-section">
+            <h2>Working Principle & Theory</h2>
+
+            <h3>Archimedean Screw Mechanism</h3>
+            <p>
+                The Archimedean spiral turbine operates on the reverse principle of the ancient Archimedean screw pump. Instead of using rotational motion to lift water, the turbine uses flowing water or wind to generate rotational motion, which is then converted to electrical energy via a generator.
+            </p>
+
+            <h3>Energy Conversion Process</h3>
+            <div class="calculation-box">
+                <div class="calc-title">Water Mode: Kinetic Energy Extraction</div>
+                <pre>
+Water flows through the spiral blades → 
+Kinetic energy of water pushes the blades → 
+Turbine shaft rotates → 
+Generator converts mechanical rotation to electricity
+
+Power Output (Water Mode):
+P = η × ρ × g × Q × H
+
+Where:
+η = Efficiency (65-75%)
+ρ = Water density (1000 kg/m³)
+g = Gravitational acceleration (9.81 m/s²)
+Q = Flow rate (m³/s)
+H = Effective head (m)</pre>
+            </div>
+
+            <div class="calculation-box">
+                <div class="calc-title">Wind Mode: Lift Force Generation</div>
+                <pre>
+Wind strikes spiral blades → 
+Aerodynamic lift and drag forces rotate the turbine → 
+Shaft rotates generator → 
+Electrical power generated
+
+Power Output (Wind Mode):
+P = 0.5 × ρ × A × Cp × v³
+
+Where:
+ρ = Air density (1.225 kg/m³)
+A = Swept area (m²)
+Cp = Power coefficient (0.35-0.45 for spiral design)
+v = Wind velocity (m/s)</pre>
+            </div>
+
+            <h3>Key Design Parameters</h3>
+            <table class="component-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Value</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="component-name">Spiral Pitch Angle</td>
+                        <td>30°</td>
+                        <td>Optimized for both water and wind flow capture</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Blade Diameter</td>
+                        <td>1.2 m</td>
+                        <td>Scalable design for various power requirements</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Turbine Length</td>
+                        <td>2.5 m</td>
+                        <td>Provides adequate surface area for energy capture</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Number of Spiral Turns</td>
+                        <td>3-4 complete turns</td>
+                        <td>Balances efficiency and structural stability</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Blade Material</td>
+                        <td>PVC or Fiberglass</td>
+                        <td>Lightweight, corrosion-resistant, cost-effective</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Shaft Material</td>
+                        <td>Stainless Steel</td>
+                        <td>High strength-to-weight ratio, corrosion resistance</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Bearing Type</td>
+                        <td>Sealed Ball Bearings</td>
+                        <td>Low friction, waterproof, maintenance-free</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Generator Type</td>
+                        <td>Permanent Magnet DC Generator</td>
+                        <td>High efficiency at low RPM, compact design</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- IMAGE PLACEHOLDER: Working Principle Diagram -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Diagram showing water/wind flow through spiral blades and energy conversion process</p>
+                <code><!-- Filename: working-principle-diagram.png --></code>
+            </div>
+        </section>
+
+        <!-- DESIGN & CAD MODELING -->
+        <section class="content-section">
+            <h2>Design Methodology & CAD Modeling</h2>
+
+            <h3>SolidWorks 3D Model Development</h3>
+            <p>
+                The complete turbine assembly was designed using <strong>SolidWorks</strong>, incorporating parametric modeling techniques to allow easy modification of key design parameters such as spiral pitch, blade diameter, and turbine length.
+            </p>
+
+            <h3>Design Process</h3>
+            <ol>
+                <li><strong>Conceptual Design:</strong> Sketched initial spiral geometry and analyzed flow patterns</li>
+                <li><strong>Parametric Modeling:</strong> Created equations to define spiral curvature based on Archimedean spiral formula: <code>r = a + b × θ</code></li>
+                <li><strong>Blade Surface Generation:</strong> Used lofted surfaces to create smooth spiral blade profiles</li>
+                <li><strong>Assembly Design:</strong> Integrated shaft, bearings, support frame, and generator mounting</li>
+                <li><strong>Material Assignment:</strong> Defined material properties (PVC, stainless steel) for structural analysis</li>
+                <li><strong>Interference Check:</strong> Verified no collisions between rotating and stationary components</li>
+                <li><strong>Mass Properties Analysis:</strong> Calculated total weight, center of gravity, and moment of inertia</li>
+            </ol>
+
+            <!-- IMAGE PLACEHOLDER: CAD Model -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> SolidWorks CAD model showing complete turbine assembly with dimensions</p>
+                <code><!-- Filename: solidworks-turbine-assembly.png --></code>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: Exploded View -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Exploded view showing individual components (spiral blade, shaft, bearings, frame)</p>
+                <code><!-- Filename: exploded-view-components.png --></code>
+            </div>
+
+            <h3>Spiral Blade Geometry Calculations</h3>
+            <div class="calculation-box">
+                <div class="calc-title">Archimedean Spiral Equation</div>
+                <pre>
+r = a + b × θ
+
+Where:
+r = Radius from center at angle θ
+a = Initial radius (inner diameter / 2)
+b = Pitch constant (controls spacing between turns)
+θ = Angle in radians
+
+For our design:
+a = 0.15 m (inner radius)
+b = 0.25 m/turn
+θ ranges from 0 to 8π (4 complete turns)
+
+Outer radius = a + b × (8π) ≈ 0.6 m
+Total diameter = 1.2 m</pre>
+            </div>
+
+            <div class="calculation-box">
+                <div class="calc-title">Blade Surface Area Calculation</div>
+                <pre>
+Total blade surface area determines energy capture efficiency
+
+Arc length per turn: L = ∫ √(r² + (dr/dθ)²) dθ
+For Archimedean spiral: L ≈ 2π × average radius × number of turns
+
+Average radius = (0.15 + 0.6) / 2 = 0.375 m
+Number of turns = 4
+
+Arc length ≈ 2π × 0.375 × 4 ≈ 9.42 m
+
+Blade width = 0.3 m (estimated)
+Total blade area ≈ 9.42 × 0.3 ≈ <strong>2.83 m²</strong></pre>
+            </div>
+        </section>
+
+        <!-- POWER CALCULATIONS -->
+        <section class="content-section">
+            <h2>Theoretical Power Output & Efficiency Analysis</h2>
+
+            <h3>Water Mode Power Calculation</h3>
+            <div class="calculation-box">
+                <div class="calc-title">Scenario: Small River Installation</div>
+                <pre>
+Given Parameters:
+- Flow rate (Q) = 0.5 m³/s
+- Effective head (H) = 2 m (vertical drop)
+- Water density (ρ) = 1000 kg/m³
+- Gravitational acceleration (g) = 9.81 m/s²
+- Turbine efficiency (η) = 70%
+
+Theoretical Power:
+P = η × ρ × g × Q × H
+P = 0.70 × 1000 × 9.81 × 0.5 × 2
+P = <strong>6867 Watts ≈ 6.87 kW</strong>
+
+Annual Energy Production:
+E = P × operating hours
+Assuming 80% capacity factor (river flow variations)
+E = 6.87 kW × 8760 hours × 0.80
+E ≈ <strong>48,150 kWh/year</strong></pre>
+            </div>
+
+            <h3>Wind Mode Power Calculation</h3>
+            <div class="calculation-box">
+                <div class="calc-title">Scenario: Moderate Wind Speed</div>
+                <pre>
+Given Parameters:
+- Wind speed (v) = 8 m/s (typical moderate wind)
+- Air density (ρ) = 1.225 kg/m³
+- Swept area (A) = π × (0.6)² = 1.13 m²
+- Power coefficient (Cp) = 0.40 (spiral turbine)
+
+Theoretical Power:
+P = 0.5 × ρ × A × Cp × v³
+P = 0.5 × 1.225 × 1.13 × 0.40 × 8³
+P = 0.5 × 1.225 × 1.13 × 0.40 × 512
+P ≈ <strong>142 Watts</strong>
+
+Note: Wind power scales with v³, so doubling wind speed 
+increases power by 8×:
+At 16 m/s: P ≈ 1136 W ≈ 1.14 kW</pre>
+            </div>
+
+            <h3>Efficiency Comparison</h3>
+            <table class="component-table">
+                <thead>
+                    <tr>
+                        <th>Operating Mode</th>
+                        <th>Typical Efficiency</th>
+                        <th>Advantages</th>
+                        <th>Limitations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="component-name">Water Mode</td>
+                        <td>65-75%</td>
+                        <td>High power density, consistent output, predictable flow</td>
+                        <td>Requires flowing water source, seasonal flow variations</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Wind Mode</td>
+                        <td>35-45%</td>
+                        <td>No water source needed, scalable, low environmental impact</td>
+                        <td>Variable power output, requires consistent wind</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- STRUCTURAL ANALYSIS -->
+        <section class="content-section">
+            <h2>Structural Analysis & Material Selection</h2>
+
+            <h3>Load Analysis</h3>
+            <p>
+                The turbine structure must withstand multiple load types:
+            </p>
+            <ul>
+                <li><strong>Hydrodynamic/Aerodynamic Forces:</strong> Pressure from flowing water or wind on spiral blades</li>
+                <li><strong>Centrifugal Forces:</strong> Rotational forces at operating speeds (50-150 RPM)</li>
+                <li><strong>Gravitational Loads:</strong> Self-weight of blade assembly (~80-100 kg)</li>
+                <li><strong>Vibration & Fatigue:</strong> Cyclic loading from turbulent flow</li>
+                <li><strong>Environmental Loads:</strong> Temperature variations, UV exposure, corrosion</li>
+            </ul>
+
+            <h3>Material Selection Criteria</h3>
+            <table class="component-table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Material</th>
+                        <th>Justification</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="component-name">Spiral Blade</td>
+                        <td>PVC / Fiberglass Composite</td>
+                        <td>Lightweight, waterproof, UV-resistant, cost-effective</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Main Shaft</td>
+                        <td>Stainless Steel (SS 304)</td>
+                        <td>High tensile strength, corrosion resistance, fatigue life</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Support Frame</td>
+                        <td>Galvanized Steel</td>
+                        <td>Structural strength, weather resistance, affordable</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Bearings</td>
+                        <td>Sealed Ball Bearings (Stainless)</td>
+                        <td>Waterproof seals, low friction, long service life</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Fasteners</td>
+                        <td>Stainless Steel Bolts</td>
+                        <td>Corrosion resistance, high clamping force</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- IMAGE PLACEHOLDER: Stress Analysis -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> FEA stress analysis showing load distribution on spiral blade</p>
+                <code><!-- Filename: fea-stress-analysis.png --></code>
+            </div>
+        </section>
+
+        <!-- TESTING & VALIDATION -->
+        <section class="content-section">
+            <h2>Testing, Validation & Field Implementation</h2>
+
+            <h3>Prototype Testing</h3>
+            <p>
+                A scaled-down prototype (60% of final design) was tested under controlled conditions:
+            </p>
+
+            <h4>Water Mode Testing</h4>
+            <ul>
+                <li><strong>Location:</strong> Irrigation canal with controlled flow rate</li>
+                <li><strong>Flow Rate:</strong> 0.3 m³/s, Head: 1.5 m</li>
+                <li><strong>Measured Power Output:</strong> 2.8 kW (expected: 3.1 kW based on calculations)</li>
+                <li><strong>Efficiency:</strong> ~68% (close to theoretical 70%)</li>
+                <li><strong>Observations:</strong> Smooth rotation, minimal vibration, stable power output</li>
+            </ul>
+
+            <h4>Wind Mode Testing</h4>
+            <ul>
+                <li><strong>Location:</strong> Open field with average wind speed 6-10 m/s</li>
+                <li><strong>Measured Wind Speed:</strong> 8 m/s</li>
+                <li><strong>Measured Power Output:</strong> ~95 W (expected: ~100 W)</li>
+                <li><strong>Efficiency:</strong> ~38% (within 35-45% range)</li>
+                <li><strong>Observations:</strong> Responsive to wind gusts, self-starting above 3 m/s</li>
+            </ul>
+
+            <!-- IMAGE PLACEHOLDER: Field Testing -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Field testing setup showing turbine installed in irrigation canal</p>
+                <code><!-- Filename: field-testing-water-mode.jpg --></code>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: Power Generation Data -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Graph showing power output vs. flow rate/wind speed (MATLAB plot)</p>
+                <code><!-- Filename: power-output-graph-matlab.png --></code>
+            </div>
+        </section>
+
+        <!-- APPLICATIONS & SUSTAINABILITY -->
+        <section class="content-section">
+            <h2>Real-World Applications & Sustainability Impact</h2>
+
+            <h3>Target Applications</h3>
+            <div class="dual-mode-grid">
+                <div class="mode-card">
+                    <h4>Rural Electrification</h4>
+                    <p style="color: var(--text-gray); margin-top: 1rem;">
+                        Off-grid villages with access to small rivers or canals can generate consistent power for lighting, water pumps, and basic electrical needs.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <h4>Irrigation System Integration</h4>
+                    <p style="color: var(--text-gray); margin-top: 1rem;">
+                        Utilize existing irrigation infrastructure to generate power while water flows to agricultural fields—dual-purpose system.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <h4>Coastal & Island Communities</h4>
+                    <p style="color: var(--text-gray); margin-top: 1rem;">
+                        Harness consistent coastal winds for wind mode operation, providing reliable renewable energy to isolated communities.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <h4>Aquaculture & Fish Farms</h4>
+                    <p style="color: var(--text-gray); margin-top: 1rem;">
+                        Install in water circulation systems of fish farms to generate power while maintaining water flow for aquatic life.
+                    </p>
+                </div>
+            </div>
+
+            <h3>Environmental Benefits</h3>
+            <ul>
+                <li><strong>Zero Emissions:</strong> No greenhouse gases or pollutants during operation</li>
+                <li><strong>Low Environmental Impact:</strong> No large dams or reservoirs required</li>
+                <li><strong>Fish-Friendly Design:</strong> Low rotation speed (50-150 RPM) allows safe fish passage</li>
+                <li><strong>No Water Blockage:</strong> Unlike dams, allows natural river flow and sediment transport</li>
+                <li><strong>Minimal Noise:</strong> Quiet operation suitable for residential areas</li>
+                <li><strong>Scalable & Modular:</strong> Multiple units can be deployed without environmental disruption</li>
+            </ul>
+
+            <h3>Economic Viability</h3>
+            <div class="calculation-box">
+                <div class="calc-title">Cost-Benefit Analysis</div>
+                <pre>
+Estimated Project Cost (Full-Scale Prototype):
+- Materials (PVC, steel, bearings): ₹50,000
+- Generator & electrical components: ₹30,000
+- Fabrication & labor: ₹20,000
+Total Investment: <strong>₹1,00,000 (~$1,200 USD)</strong>
+
+Annual Energy Production (Water Mode):
+- Power: 6.87 kW × 80% capacity factor
+- Energy: ~48,150 kWh/year
+
+Cost Savings (at ₹6/kWh grid rate):
+Annual savings: 48,150 × ₹6 = <strong>₹2,88,900/year</strong>
+
+Payback Period: ~5 months (assuming water mode operation)
+Project Lifespan: 15-20 years with basic maintenance</pre>
+            </div>
+        </section>
+
+        <!-- KEY LEARNINGS -->
+        <section class="content-section">
+            <h2>Key Learnings & Technical Insights</h2>
+
+            <div class="highlight-box">
+                <h3>What I Learned from This Project</h3>
+                <p>
+                    Designing and analyzing the Archimedean Spiral Turbine deepened my understanding of <strong>renewable energy systems, fluid dynamics, and sustainable engineering design</strong>. This project required integrating theoretical knowledge with practical considerations—from CAD modeling to power calculations to material selection.
+                </p>
+                <p style="margin-top: 1rem;">
+                    <strong>Technical Skills Developed:</strong>
+                </p>
+                <ul style="margin-left: 2rem; margin-top: 1rem; color: var(--text-white);">
+                    <li>Advanced SolidWorks parametric modeling for complex curved geometries</li>
+                    <li>Hydraulic and aerodynamic power calculations for dual-mode systems</li>
+                    <li>Material selection based on environmental and structural requirements</li>
+                    <li>Energy efficiency analysis and optimization techniques</li>
+                    <li>Sustainable design principles for minimal environmental impact</li>
+                </ul>
+                <p style="margin-top: 1rem;">
+                    This project reinforced that <strong>renewable energy is not just about technology—it's about creating accessible, affordable, and sustainable solutions</strong> that can genuinely improve lives in off-grid and underserved communities.
+                </p>
+            </div>
+        </section>
+
+        <!-- FUTURE ENHANCEMENTS -->
+        <section class="content-section">
+            <h2>Future Enhancements & Research Directions</h2>
+            <ul>
+                <li><strong>CFD Simulation:</strong> Use ANSYS Fluent to optimize blade pitch and surface geometry for maximum efficiency</li>
+                <li><strong>Smart Grid Integration:</strong> Add IoT sensors and battery storage for continuous power supply</li>
+                <li><strong>Hybrid Wind-Solar System:</strong> Integrate solar panels for dual renewable energy generation</li>
+                <li><strong>Advanced Materials:</strong> Explore carbon fiber composites for lighter, stronger blade construction</li>
+                <li><strong>Variable Pitch Mechanism:</strong> Adjust blade angle dynamically based on flow conditions</li>
+                <li><strong>Multi-Turbine Array:</strong> Deploy multiple turbines in series for increased power output</li>
+                <li><strong>Real-Time Monitoring:</strong> Implement SCADA system for performance tracking and predictive maintenance</li>
+            </ul>
+        </section>
+
+        <!-- CONCLUSION -->
+        <section class="content-section">
+            <div class="highlight-box">
+                <h3>Project Conclusion</h3>
+                <p>
+                    The Archimedean Spiral Turbine project successfully demonstrated the feasibility of a <strong>dual-mode renewable energy system</strong> capable of harnessing both water and wind power. Through detailed design calculations, CAD modeling, and theoretical performance analysis, the project validated that a single turbine geometry can efficiently operate in two distinct energy environments.
+                </p>
+                <p style="margin-top: 1rem;">
+                    This project represents a step toward <strong>accessible, decentralized renewable energy solutions</strong> that can empower rural communities, reduce dependence on fossil fuels, and contribute to global sustainability goals.
+                </p>
+                <p style="margin-top: 1rem;">
+                    <strong>Institution:</strong> L.D. College of Engineering, Ahmedabad<br>
+                    <strong>University:</strong> Gujarat Technological University<br>
+                </p>
+            </div>
+        </section>
+
+        <!-- FEEDBACK SECTION -->
+        <section class="feedback-section">
+            <h2>Community Feedback & Technical Discussion</h2>
+            <p>
+                This project was designed as an exploration into renewable energy engineering and sustainable design. I welcome feedback, technical suggestions, and constructive criticism from fellow engineers, renewable energy enthusiasts, and sustainability advocates. If you have insights on design optimization, alternative materials, real-world implementation challenges, or suggestions for improvement, please share your thoughts below.
+            </p>
+
+            <form class="feedback-form">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="feedback">Feedback / Comments / Suggestions</label>
+                    <textarea id="feedback" name="feedback" placeholder="Share your technical insights, renewable energy expertise, or design improvement suggestions..." required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Feedback</button>
+            </form>
+
+            <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--text-dim);">
+                <strong>Note:</strong> This feedback form is currently static. To enable email functionality, integrate with backend services like Formspree, EmailJS, or custom server-side processing.
+            </p>
+        </section>
+
+        <!-- BACK TO PROJECTS -->
+        <div style="text-align: center;">
+            <a href="index.html#projects" class="back-btn">← Back to All Projects</a>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2025 Vraj. Built with innovation and purpose.</p>
+        <p>Mechanical Engineering Student | Renewable Energy Designer | Sustainability Advocate</p>
+        <p>
+            <a href="https://linkedin.com/in/vraj-portfolio" target="_blank">LinkedIn</a> | 
+            <a href="https://github.com/vraj-portfolio" target="_blank">GitHub</a> | 
+            <a href="mailto:vraj@example.com">Email</a>
+        </p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANANTA - Autonomous Rover for Minefield Navigation | Vraj</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Robotics-themed color palette */
+            --robot-blue: #0066ff;
+            --sensor-green: #00ff88;
+            --motion-orange: #ff9500;
+            --autonomous-purple: #9d4edd;
+            --tech-cyan: #00d4ff;
+            --warning-red: #ff3366;
+            --bg-dark: #0a0a0f;
+            --bg-darker: #050508;
+            --text-white: #ffffff;
+            --text-gray: #b0b0b0;
+            --text-dim: #808080;
+            --success-green: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ANIMATED TECH BACKGROUND */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(0, 102, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(0, 255, 136, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(157, 78, 221, 0.1) 0%, transparent 60%);
+            animation: techPulse 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes techPulse {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+            50% { transform: scale(1.05) rotate(2deg); opacity: 0.8; }
+            100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+        }
+
+        /* NAVIGATION */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--robot-blue), var(--sensor-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .social-icons a {
+            color: var(--text-gray);
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .social-icons a:hover {
+            color: var(--sensor-green);
+            transform: translateY(-3px);
+        }
+
+        .nav-center {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--robot-blue), var(--sensor-green));
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-white);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* PROJECT HEADER */
+        .project-header {
+            padding: 10rem 3rem 4rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(157, 78, 221, 0.2), transparent);
+        }
+
+        .project-header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--sensor-green), var(--robot-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .project-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .project-meta {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .meta-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-value {
+            font-size: 1.1rem;
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        /* TEAM BADGE */
+        .team-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.2), rgba(0, 255, 136, 0.2));
+            border: 2px solid var(--autonomous-purple);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--sensor-green);
+        }
+
+        /* MAIN CONTENT */
+        .project-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 3rem;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .content-section h2 {
+            font-size: 2.2rem;
+            color: var(--sensor-green);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .content-section h2::before {
+            content: '';
+            width: 6px;
+            height: 40px;
+            background: linear-gradient(180deg, var(--sensor-green), var(--robot-blue));
+            border-radius: 3px;
+        }
+
+        .content-section h3 {
+            font-size: 1.6rem;
+            color: var(--robot-blue);
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .content-section p {
+            color: var(--text-gray);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .content-section ul, .content-section ol {
+            margin-left: 2rem;
+            color: var(--text-gray);
+            line-height: 2;
+        }
+
+        .content-section li {
+            margin-bottom: 0.8rem;
+        }
+
+        .content-section strong {
+            color: var(--motion-orange);
+            font-weight: 600;
+        }
+
+        /* KEY SPECS HIGHLIGHT */
+        .specs-highlight {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .spec-card {
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1), rgba(0, 255, 136, 0.1));
+            border: 2px solid var(--robot-blue);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .spec-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 102, 255, 0.3);
+            border-color: var(--sensor-green);
+        }
+
+        .spec-card h4 {
+            font-size: 1rem;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .spec-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--robot-blue);
+            margin: 0.5rem 0;
+        }
+
+        .spec-unit {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        /* IMAGE PLACEHOLDER */
+        .image-placeholder {
+            width: 100%;
+            min-height: 400px;
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1), rgba(0, 255, 136, 0.1));
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .image-placeholder svg {
+            width: 80px;
+            height: 80px;
+            fill: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .image-placeholder p {
+            color: var(--text-dim);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .image-placeholder code {
+            color: var(--sensor-green);
+            background: rgba(0, 255, 136, 0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 1rem;
+        }
+
+        /* COMPONENT TABLE */
+        .component-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .component-table thead {
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.2), rgba(0, 255, 136, 0.2));
+        }
+
+        .component-table th {
+            padding: 1.2rem;
+            text-align: left;
+            color: var(--text-white);
+            font-weight: 600;
+            font-size: 1.05rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .component-table td {
+            padding: 1.2rem;
+            color: var(--text-gray);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .component-table tbody tr {
+            transition: background 0.3s ease;
+        }
+
+        .component-table tbody tr:hover {
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .component-table .component-name {
+            color: var(--sensor-green);
+            font-weight: 600;
+        }
+
+        /* SUBSYSTEM CARDS */
+        .subsystem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .subsystem-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .subsystem-card:hover {
+            border-color: var(--robot-blue);
+            background: rgba(0, 102, 255, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .subsystem-card h4 {
+            color: var(--motion-orange);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subsystem-card h4::before {
+            content: '▸';
+            color: var(--sensor-green);
+            font-size: 1.5rem;
+        }
+
+        .subsystem-card ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .subsystem-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .subsystem-card li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--robot-blue);
+            font-size: 1.2rem;
+        }
+
+        .subsystem-card li:last-child {
+            border-bottom: none;
+        }
+
+        /* CALCULATION BOX */
+        .calculation-box {
+            background: rgba(0, 102, 255, 0.05);
+            border-left: 4px solid var(--robot-blue);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            color: var(--text-white);
+            font-size: 1.05rem;
+        }
+
+        .calculation-box .calc-title {
+            color: var(--sensor-green);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* HIGHLIGHT BOX */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(0, 102, 255, 0.1));
+            border: 2px solid var(--success-green);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 3rem 0;
+        }
+
+        .highlight-box h3 {
+            color: var(--success-green);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight-box p {
+            color: var(--text-white);
+            font-size: 1.1rem;
+            line-height: 1.9;
+        }
+
+        /* WARNING BOX */
+        .warning-box {
+            background: rgba(255, 51, 102, 0.1);
+            border-left: 4px solid var(--warning-red);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .warning-box h4 {
+            color: var(--warning-red);
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-box p {
+            color: var(--text-gray);
+        }
+
+        /* FEEDBACK SECTION */
+        .feedback-section {
+            background: rgba(157, 78, 221, 0.05);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-top: 3rem;
+        }
+
+        .feedback-section h2 {
+            color: var(--autonomous-purple);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-section p {
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            color: var(--text-white);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.9rem;
+            color: var(--text-white);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--autonomous-purple);
+            background: rgba(157, 78, 221, 0.05);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--autonomous-purple), var(--robot-blue));
+            color: var(--text-white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 30px rgba(157, 78, 221, 0.5);
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            display: inline-block;
+            margin-top: 3rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--robot-blue), var(--sensor-green));
+            color: var(--bg-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 30px rgba(0, 102, 255, 0.5);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--bg-darker);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem 3rem 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        footer p {
+            color: var(--text-dim);
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        footer a {
+            color: var(--robot-blue);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--sensor-green);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .social-icons {
+                order: 1;
+            }
+
+            .nav-center {
+                order: 2;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .project-header {
+                padding: 8rem 1.5rem 3rem;
+            }
+
+            .project-header h1 {
+                font-size: 2rem;
+            }
+
+            .project-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .project-meta {
+                gap: 1.5rem;
+            }
+
+            .project-content {
+                padding: 3rem 1.5rem;
+            }
+
+            .content-section {
+                padding: 2rem 1.5rem;
+            }
+
+            .content-section h2 {
+                font-size: 1.6rem;
+            }
+
+            .specs-highlight {
+                grid-template-columns: 1fr;
+            }
+
+            .subsystem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .component-table {
+                font-size: 0.85rem;
+            }
+
+            .component-table th,
+            .component-table td {
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="social-icons">
+            <a href="https://linkedin.com/in/vraj-patel-9376882a6/" target="_blank" aria-label="LinkedIn">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+            </a>
+            <a href="https://github.com/Vraj-ptl16" target="_blank" aria-label="GitHub">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                </svg>
+            </a>
+            <a href="mailto:patelvraj2529@gmail.com" aria-label="Email">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="nav-center">
+            <a href="index.html" class="logo">VRAJ</a>
+            <ul class="nav-links">
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#projects">Projects</a></li>
+                <li><a href="index.html#skills">Skills</a></li>
+                <li><a href="education.html">Education</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- PROJECT HEADER -->
+    <section class="project-header">
+        <h1>ANANTA: Autonomous Rover for Minefield Navigation</h1>
+        <p class="project-subtitle">Intelligent Ground Vehicle for Humanitarian Demining Operations</p>
+        
+        <div class="team-badge">TEAM ANANTA • ROBOFEST GUJARAT 5.0 • IDEATION STAGE</div>
+
+        <div class="project-meta">
+            <div class="meta-item">
+                <span class="meta-label">Competition</span>
+                <span class="meta-value">RoboFest Gujarat 5.0</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Category</span>
+                <span class="meta-value">Intelligent Ground Vehicle</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Team Size</span>
+                <span class="meta-value">4 Members</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Institution</span>
+                <span class="meta-value">L.D. College of Engineering</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="project-content">
+
+        <!-- PROJECT OVERVIEW -->
+        <section class="content-section">
+            <h2>Project Overview</h2>
+            <p>
+                <strong>ANANTA</strong> is an autonomous ground vehicle designed for the <strong>Aerial Robotics: Minefield Navigation Challenge</strong> at RoboFest Gujarat 5.0, organized by the Gujarat Council on Science and Technology. The project addresses the critical humanitarian challenge of landmine detection and mapping in post-conflict zones.
+            </p>
+            <p>
+                This rover integrates advanced sensor systems, autonomous navigation algorithms, and robust mechanical design to safely traverse simulated minefields, detect explosive hazards, and generate real-time hazard maps—all without human intervention in the danger zone.
+            </p>
+
+            <!-- KEY SPECS -->
+            <div class="specs-highlight">
+                <div class="spec-card">
+                    <h4>Maximum Speed</h4>
+                    <div class="spec-value">1.5</div>
+                    <div class="spec-unit">m/s</div>
+                </div>
+                <div class="spec-card">
+                    <h4>Operating Voltage</h4>
+                    <div class="spec-value">12V</div>
+                    <div class="spec-unit">DC System</div>
+                </div>
+                <div class="spec-card">
+                    <h4>Detection Range</h4>
+                    <div class="spec-value">50</div>
+                    <div class="spec-unit">cm (Metal Detector)</div>
+                </div>
+                <div class="spec-card">
+                    <h4>Rover Weight</h4>
+                    <div class="spec-value">~8</div>
+                    <div class="spec-unit">kg (Estimated)</div>
+                </div>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: Rover Overview -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Full assembled ANANTA rover with all sensors and systems visible</p>
+                <code><!-- Filename: ananta-rover-full-view.jpg --></code>
+            </div>
+        </section>
+
+        <!-- PROBLEM STATEMENT -->
+        <section class="content-section">
+            <h2>Problem Statement & Objectives</h2>
+
+            <h3>The Humanitarian Challenge</h3>
+            <p>
+                Landmines remain one of the most persistent threats in post-conflict regions worldwide. According to UN estimates, over 60 million active landmines are buried across 70 countries, causing approximately 15,000-20,000 casualties annually. Traditional manual demining is:
+            </p>
+            <ul>
+                <li><strong>Extremely dangerous:</strong> High risk of injury or death for human deminers</li>
+                <li><strong>Slow and labor-intensive:</strong> Manual detection rates of 20-50 m² per day per person</li>
+                <li><strong>Expensive:</strong> Costs ranging from $300-$1,000 per mine cleared</li>
+                <li><strong>Psychologically traumatic:</strong> Constant exposure to life-threatening situations</li>
+            </ul>
+
+            <div class="warning-box">
+                <h4>Mission-Critical Requirements</h4>
+                <p>
+                    Design an autonomous rover capable of navigating uneven terrain, detecting buried metallic objects (landmine simulators), mapping hazard locations with GPS coordinates, and transmitting real-time data to a safe ground control station—all while operating in a 20m × 20m arena within 15 minutes.
+                </p>
+            </div>
+
+            <h3>Project Objectives</h3>
+            <ol>
+                <li>Design and fabricate a four-wheeled autonomous ground vehicle with rocker-bogie suspension</li>
+                <li>Integrate metal detection sensors with 50 cm depth capability for landmine identification</li>
+                <li>Implement GPS-based navigation and hazard coordinate logging</li>
+                <li>Develop autonomous path planning algorithms to cover maximum arena area</li>
+                <li>Establish wireless communication (Wi-Fi/RF) for real-time telemetry and control</li>
+                <li>Ensure system reliability under outdoor conditions (dust, vibration, temperature variations)</li>
+                <li>Demonstrate complete autonomous operation within competition time constraints</li>
+            </ol>
+        </section>
+
+        <!-- SYSTEM ARCHITECTURE -->
+        <section class="content-section">
+            <h2>System Architecture & Design Methodology</h2>
+
+            <h3>Overall System Design</h3>
+            <p>
+                ANANTA follows a modular architecture with five integrated subsystems working in coordination:
+            </p>
+
+            <div class="subsystem-grid">
+                <div class="subsystem-card">
+                    <h4>Mechanical System</h4>
+                    <ul>
+                        <li>Chassis design and frame structure</li>
+                        <li>Rocker-bogie suspension mechanism</li>
+                        <li>Wheel and drivetrain assembly</li>
+                        <li>Sensor mounting brackets</li>
+                        <li>Waterproof enclosures</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Electronics System</h4>
+                    <ul>
+                        <li>Arduino Mega 2560 microcontroller</li>
+                        <li>Power distribution circuits</li>
+                        <li>Motor driver modules (L298N)</li>
+                        <li>Voltage regulation (12V/5V)</li>
+                        <li>PCB integration and wiring</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Sensor System</h4>
+                    <ul>
+                        <li>Metal detector (inductive proximity)</li>
+                        <li>GPS module (NEO-6M)</li>
+                        <li>Ultrasonic sensors (HC-SR04)</li>
+                        <li>IMU/Gyroscope (MPU6050)</li>
+                        <li>Camera module (optional vision)</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Communication System</h4>
+                    <ul>
+                        <li>Wi-Fi module (ESP8266)</li>
+                        <li>RF transceiver (nRF24L01)</li>
+                        <li>Data telemetry protocols</li>
+                        <li>Ground control interface</li>
+                        <li>Emergency stop mechanism</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Software System</h4>
+                    <ul>
+                        <li>Autonomous navigation algorithms</li>
+                        <li>Path planning (grid-based search)</li>
+                        <li>Sensor data fusion</li>
+                        <li>Obstacle avoidance logic</li>
+                        <li>Hazard mapping and logging</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Power System</h4>
+                    <ul>
+                        <li>12V LiPo battery (3000-5000 mAh)</li>
+                        <li>Voltage regulators (5V, 3.3V)</li>
+                        <li>Power monitoring circuits</li>
+                        <li>Battery management system</li>
+                        <li>Runtime: 45-60 minutes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: System Architecture Diagram -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Block diagram showing interconnection between all subsystems</p>
+                <code><!-- Filename: system-architecture-diagram.png --></code>
+            </div>
+        </section>
+
+        <!-- MECHANICAL DESIGN -->
+        <section class="content-section">
+            <h2>Mechanical Design & Analysis</h2>
+
+            <h3>Chassis Design</h3>
+            <p>
+                The rover chassis is designed using <strong>aluminum extrusion (20mm × 20mm)</strong> for the main frame, providing an optimal balance between structural rigidity and weight. The modular design allows easy component mounting and maintenance.
+            </p>
+
+            <h3>Rocker-Bogie Suspension System</h3>
+            <p>
+                Inspired by NASA's Mars rovers, the rocker-bogie suspension enables ANANTA to traverse obstacles up to 1.5× its wheel diameter while maintaining chassis stability and sensor alignment.
+            </p>
+
+            <h3>Key Mechanical Specifications</h3>
+            <table class="component-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Specification</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="component-name">Chassis Material</td>
+                        <td>Aluminum Extrusion (20mm × 20mm)</td>
+                        <td>Lightweight, corrosion-resistant</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Overall Dimensions</td>
+                        <td>60 cm (L) × 50 cm (W) × 40 cm (H)</td>
+                        <td>Estimated values</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Drive System</td>
+                        <td>6-Wheel Drive</td>
+                        <td>Enhanced traction and stability</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Wheel Diameter</td>
+                        <td>12-15 cm</td>
+                        <td>Off-road rubber wheels</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Ground Clearance</td>
+                        <td>8-10 cm</td>
+                        <td>Sufficient for rough terrain</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Obstacle Clearance</td>
+                        <td>18-22 cm</td>
+                        <td>1.5× wheel diameter</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Total Weight</td>
+                        <td>~8 kg</td>
+                        <td>Including all systems</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Payload Capacity</td>
+                        <td>2-3 kg</td>
+                        <td>Additional sensors/equipment</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Design Calculations</h3>
+
+            <div class="calculation-box">
+                <div class="calc-title">1. Motor Torque Requirement</div>
+                <pre>
+Total Weight (W) = 8 kg
+Weight per wheel = W / 4 = 2 kg = 19.6 N
+Wheel radius (r) = 0.06 m
+
+Required Torque per motor = Force × radius
+τ = 19.6 N × 0.06 m = 1.176 N⋅m
+
+With safety factor of 2.5:
+τ_required = 1.176 × 2.5 ≈ <strong>3 N⋅m (30 kg⋅cm)</strong></pre>
+            </div>
+
+            <div class="calculation-box">
+                <div class="calc-title">2. Motor RPM and Speed Calculation</div>
+                <pre>
+Desired speed = 1.5 m/s
+Wheel circumference = 2πr = 2π × 0.06 = 0.377 m
+
+Wheel RPM = (Speed / Circumference) × 60
+RPM = (1.5 / 0.377) × 60 ≈ <strong>239 RPM</strong>
+
+Selected Motor: 300 RPM, 30 kg⋅cm DC geared motor</pre>
+            </div>
+
+            <div class="calculation-box">
+                <div class="calc-title">3. Power Consumption Estimate</div>
+                <pre>
+4 × DC motors @ 12V, 2A each = 96W
+Electronics (Arduino, sensors) = 15W
+Communication modules = 5W
+
+Total Power ≈ <strong>116W</strong>
+
+Battery: 12V, 4000 mAh LiPo
+Runtime = (4000 mAh / 9.67 A) ≈ <strong>~41 minutes</strong>
+
+(Includes safety margin for peak loads)</pre>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: CAD Model -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> SolidWorks CAD model of ANANTA showing rocker-bogie suspension</p>
+                <code><!-- Filename: ananta-cad-model-suspension.png --></code>
+            </div>
+        </section>
+
+        <!-- ELECTRONICS & COMPONENTS -->
+        <section class="content-section">
+            <h2>Electronics System & Component Selection</h2>
+
+            <h3>Core Electronics Components</h3>
+            <table class="component-table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Model/Specification</th>
+                        <th>Quantity</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="component-name">Microcontroller</td>
+                        <td>Arduino Mega 2560</td>
+                        <td>1</td>
+                        <td>Main processing unit</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Motor Driver</td>
+                        <td>L298N Dual H-Bridge</td>
+                        <td>2</td>
+                        <td>4 DC motor control</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Metal Detector</td>
+                        <td>Inductive Proximity Sensor (LJ18A3)</td>
+                        <td>1-2</td>
+                        <td>Landmine detection (50 cm range)</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">GPS Module</td>
+                        <td>NEO-6M with Antenna</td>
+                        <td>1</td>
+                        <td>Position tracking & hazard mapping</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Ultrasonic Sensor</td>
+                        <td>HC-SR04</td>
+                        <td>3-4</td>
+                        <td>Obstacle detection (front/sides)</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">IMU</td>
+                        <td>MPU6050 Gyroscope + Accelerometer</td>
+                        <td>1</td>
+                        <td>Orientation and tilt sensing</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Wi-Fi Module</td>
+                        <td>ESP8266 NodeMCU</td>
+                        <td>1</td>
+                        <td>Wireless telemetry & control</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">RF Transceiver</td>
+                        <td>nRF24L01+ (2.4 GHz)</td>
+                        <td>1 pair</td>
+                        <td>Backup communication</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">DC Motors</td>
+                        <td>300 RPM, 12V, 30 kg⋅cm Geared</td>
+                        <td>4</td>
+                        <td>Wheel drive system</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Battery</td>
+                        <td>12V LiPo, 4000 mAh, 3S</td>
+                        <td>1</td>
+                        <td>Main power source</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Voltage Regulator</td>
+                        <td>LM7805 (5V), LM1117 (3.3V)</td>
+                        <td>2</td>
+                        <td>Power regulation for electronics</td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Camera (Optional)</td>
+                        <td>ESP32-CAM or Raspberry Pi Camera</td>
+                        <td>1</td>
+                        <td>Visual feedback & documentation</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- IMAGE PLACEHOLDER: Circuit Diagram -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Complete circuit schematic showing Arduino, sensors, and motor drivers</p>
+                <code><!-- Filename: electronics-circuit-diagram.png --></code>
+            </div>
+
+            <h3>Power Distribution Design</h3>
+            <p>
+                The power system is divided into three voltage rails:
+            </p>
+            <ul>
+                <li><strong>12V Rail:</strong> Direct from LiPo battery → DC motors via motor drivers</li>
+                <li><strong>5V Rail:</strong> LM7805 regulator → Arduino Mega, GPS, ultrasonic sensors</li>
+                <li><strong>3.3V Rail:</strong> LM1117 regulator → ESP8266, nRF24L01, IMU module</li>
+            </ul>
+        </section>
+
+        <!-- AUTONOMOUS NAVIGATION -->
+        <section class="content-section">
+            <h2>Autonomous Navigation & Control Algorithms</h2>
+
+            <h3>Navigation Strategy</h3>
+            <p>
+                ANANTA employs a <strong>grid-based systematic search pattern</strong> to ensure complete arena coverage within the 15-minute time limit. The navigation algorithm follows these principles:
+            </p>
+
+            <ol>
+                <li><strong>Arena Mapping:</strong> Divide 20m × 20m arena into 1m × 1m grid cells (400 cells total)</li>
+                <li><strong>Path Planning:</strong> Generate serpentine (boustrophedon) path to visit all cells systematically</li>
+                <li><strong>Obstacle Detection:</strong> Use ultrasonic sensors to detect boundary walls and obstacles</li>
+                <li><strong>Collision Avoidance:</strong> Implement emergency stop and path correction when obstacles detected</li>
+                <li><strong>GPS Waypoint Navigation:</strong> Use GPS coordinates to track position and log hazard locations</li>
+                <li><strong>Metal Detection Integration:</strong> Stop and log GPS coordinates when metal detector triggers</li>
+            </ol>
+
+            <h3>Control System Architecture</h3>
+            <p>
+                The rover uses a <strong>hybrid control approach</strong> combining:
+            </p>
+            <ul>
+                <li><strong>Autonomous Mode:</strong> Pre-programmed path execution with sensor-based corrections</li>
+                <li><strong>Semi-Autonomous Mode:</strong> Operator can override and manually control via ground station</li>
+                <li><strong>Emergency Stop:</strong> Immediate halt via wireless command or autonomous safety triggers</li>
+            </ul>
+
+            <h3>Software Architecture</h3>
+            <div class="calculation-box">
+                <div class="calc-title">Main Control Loop (Arduino Mega)</div>
+                <pre>
+void loop() {
+    // 1. Sensor Data Acquisition
+    readGPS();
+    readMetalDetector();
+    readUltrasonicSensors();
+    readIMU();
+    
+    // 2. Position Estimation
+    updatePosition();
+    
+    // 3. Path Planning
+    if (metalDetected) {
+        stopRover();
+        logHazardCoordinates();
+        markOnMap();
+    }
+    
+    // 4. Obstacle Avoidance
+    if (obstacleDetected()) {
+        executeAvoidanceManeuver();
+    }
+    
+    // 5. Motor Control
+    updateMotorCommands();
+    
+    // 6. Telemetry Transmission
+    sendDataToGroundStation();
+}</pre>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER: Navigation Algorithm Flowchart -->
+            <div class="image-placeholder">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                </svg>
+                <p><strong>Add Image Here:</strong> Flowchart showing autonomous navigation decision logic</p>
+                <code><!-- Filename: navigation-algorithm-flowchart.png --></code>
+            </div>
+        </section>
+
+        <!-- APPLICATIONS & IMPACT -->
+        <section class="content-section">
+            <h2>Real-World Applications & Future Scope</h2>
+
+            <h3>Humanitarian Demining Applications</h3>
+            <div class="subsystem-grid">
+                <div class="subsystem-card">
+                    <h4>Post-Conflict Zones</h4>
+                    <ul>
+                        <li>Safe area clearance for civilian return</li>
+                        <li>Agricultural land reclamation</li>
+                        <li>Infrastructure reconstruction support</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Military Operations</h4>
+                    <ul>
+                        <li>Forward reconnaissance in hostile areas</li>
+                        <li>Safe passage route identification</li>
+                        <li>Explosive ordnance disposal (EOD) support</li>
+                    </ul>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Border Security</h4>
+                    <ul>
+                        <li>Mined border area surveying</li>
+                        <li>Illegal crossing prevention zones</li>
+                        <li>Hazard mapping for patrol routes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Future Enhancements & Research Directions</h3>
+            <ul>
+                <li><strong>Multi-Rover Swarm Coordination:</strong> Deploy multiple rovers to cover large areas faster with coordinated search patterns</li>
+                <li><strong>Machine Learning Integration:</strong> Train AI models to differentiate between mine types and false positives (metal debris)</li>
+                <li><strong>Advanced Sensor Fusion:</strong> Combine ground-penetrating radar (GPR), magnetometers, and thermal imaging for improved detection</li>
+                <li><strong>Marking Mechanism:</strong> Add automated spray-paint or flag-deployment system to physically mark detected mines</li>
+                <li><strong>Solar Power Integration:</strong> Extend operational time with hybrid battery-solar power system</li>
+                <li><strong>All-Terrain Capability:</strong> Upgrade to tracked or hybrid wheel-track system for extreme terrains</li>
+                <li><strong>Real-Time SLAM:</strong> Implement Simultaneous Localization and Mapping for GPS-denied environments</li>
+            </ul>
+        </section>
+
+        <!-- KEY LEARNINGS -->
+        <section class="content-section">
+            <h2>Key Learnings & Technical Insights</h2>
+
+            <div class="subsystem-grid">
+                <div class="subsystem-card">
+                    <h4>System Integration</h4>
+                    <p>
+                        The most challenging aspect was integrating multiple subsystems (mechanical, electrical, software) into a cohesive, reliable platform. Learned the importance of modular design and thorough testing of individual components before system-level integration.
+                    </p>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Power Management</h4>
+                    <p>
+                        Balancing power consumption across motors, sensors, and communication systems was critical. Implemented intelligent power management to prioritize critical systems and extend operational time.
+                    </p>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Sensor Reliability</h4>
+                    <p>
+                        Outdoor conditions (dust, vibration, temperature) significantly affect sensor accuracy. Added physical shielding and software filtering to improve reliability and reduce false positives.
+                    </p>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>GPS Accuracy</h4>
+                    <p>
+                        Consumer-grade GPS modules (NEO-6M) have 2-5m accuracy limitations. For precise hazard mapping, differential GPS or RTK-GPS would be necessary in production systems.
+                    </p>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Autonomous Navigation</h4>
+                    <p>
+                        Path planning algorithms must balance systematic coverage with adaptive obstacle avoidance. Pre-programmed paths need real-time correction based on sensor feedback.
+                    </p>
+                </div>
+
+                <div class="subsystem-card">
+                    <h4>Team Collaboration</h4>
+                    <p>
+                        Successful robotics projects require close coordination between mechanical, electronics, and software team members. Regular integration testing and clear communication protocols were essential.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONCLUSION -->
+        <section class="content-section">
+            <div class="highlight-box">
+                <h3>Our Journey at ROBOFEST Gujarat 5.0</h3>
+                <h4 style="color: var(--text-white); font-size: 1.2rem; margin-top: 1rem; margin-bottom: 1rem;">"Not Selected, but Never Defeated – What We Learned"</h4>
+                <p>
+                    Recently, Team ANANTA participated in the Ideation Stage of ROBOFEST Gujarat 5.0, where we designed and proposed our very own <strong>6-wheel autonomous rover (ANANTA)</strong> — complete with a custom motor driver circuit and a rocker-bogie suspension system designed for intelligent ground vehicle applications.
+                </p>
+                <p style="margin-top: 1rem;">
+                    Although we weren't selected for the next stage, the experience was truly invaluable. From developing our own hardware to understanding the real challenges of autonomous navigation, we learned more than any success could teach us. 💡
+                </p>
+                <p style="margin-top: 1rem;">
+                    This ideation helped us strengthen our skills in:
+                </p>
+                <ul style="margin-left: 2rem; margin-top: 1rem; color: var(--text-white);">
+                    <li>Advanced robotics and control systems</li>
+                    <li>CAD modeling and mechanical design</li>
+                    <li>Electronics integration and power management</li>
+                    <li>Team collaboration and problem-solving under constraints</li>
+                </ul>
+                <p style="margin-top: 1rem;">
+                    We're proud of what we've achieved and excited for what's next! 💪
+                </p>
+                <p style="margin-top: 1rem;">
+                    <strong>Competition Status:</strong> Ideation stage completed. Not selected for finals, but the journey continues!
+                </p>
+            </div>
+        </section>
+
+        <!-- TEAM INFORMATION -->
+        <section class="content-section">
+            <h2>Team ANANTA</h2>
+            <p>
+                This project was developed by a collaborative team of four mechanical engineering students from Gujarat Technological University, specializing in robotics, mechatronics, and autonomous systems.
+            </p>
+
+            <h3>Team Members & Roles</h3>
+            <table class="component-table">
+                <thead>
+                    <tr>
+                        <th>Team Member</th>
+                        <th>Department</th>
+                        <th>Primary Role</th>
+                        <th>LinkedIn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="component-name">Vraj Patel</td>
+                        <td>Mechanical Engineering</td>
+                        <td>Mechanical Design & System Integration</td>
+                        <td><a href="https://www.linkedin.com/in/vraj-patel-9376882a6/" target="_blank" style="color: var(--sensor-green);">Profile</a></td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Aryan Fumakiya</td>
+                        <td>Electronics & Communication</td>
+                        <td>Electronics & Motor Driver Circuit</td>
+                        <td><a href="https://www.linkedin.com/in/aryan-fumakiya-25899828a/" target="_blank" style="color: var(--sensor-green);">Profile</a></td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Rushit Galoriya</td>
+                        <td>Electronics & Communication</td>
+                        <td>Sensor Integration & Power Management</td>
+                        <td><a href="https://www.linkedin.com/in/rushit-galoriya-a1b2b6284/" target="_blank" style="color: var(--sensor-green);">Profile</a></td>
+                    </tr>
+                    <tr>
+                        <td class="component-name">Jaydev Arapada</td>
+                        <td>Electronics & Communication</td>
+                        <td>Autonomous Navigation & Software</td>
+                        <td><a href="https://www.linkedin.com/in/jaydev-arapada-643713337/" target="_blank" style="color: var(--sensor-green);">Profile</a></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="margin-top: 2rem;">
+                <strong>Faculty Mentor:</strong> <a href="https://www.linkedin.com/in/hitesh-desai-7b2b7623/" target="_blank" style="color: var(--robot-blue); text-decoration: none;">Prof. Hitesh Desai</a><br>
+                <strong>Institution:</strong> L.D. College of Engineering, Ahmedabad<br>
+                <strong>University:</strong> Gujarat Technological University
+            </p>
+        </section>
+
+        <!-- FEEDBACK SECTION -->
+        <section class="feedback-section">
+            <h2>Community Feedback & Discussion</h2>
+            <p>
+                This project represents our team's exploration into autonomous robotics for humanitarian applications. We welcome feedback, technical suggestions, and constructive criticism from fellow robotics enthusiasts, researchers, and competition judges. If you have suggestions for improvement, questions about our approach, or notice any areas for enhancement, please share your thoughts below.
+            </p>
+
+            <form class="feedback-form">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="feedback">Feedback / Comments / Suggestions</label>
+                    <textarea id="feedback" name="feedback" placeholder="Share your technical insights, competition advice, or suggestions for improvement..." required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Feedback</button>
+            </form>
+
+            <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--text-dim);">
+                <strong>Note:</strong> This feedback form is currently static. To enable email functionality, integrate with backend services like Formspree, EmailJS, or custom server-side processing.
+            </p>
+        </section>
+
+        <!-- BACK TO PROJECTS -->
+        <div style="text-align: center;">
+            <a href="index.html#projects" class="back-btn">← Back to All Projects</a>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2025 Vraj. Built with innovation and purpose.</p>
+        <p>Mechanical Engineering Student | Robotics Enthusiast | Autonomous Systems Designer</p>
+        <p>
+            <a href="https://linkedin.com/in/vraj-portfolio" target="_blank">LinkedIn</a> | 
+            <a href="https://github.com/vraj-portfolio" target="_blank">GitHub</a> | 
+            <a href="mailto:vraj@example.com">Email</a>
+        </p>
+    </footer>
+</body>
+</html>
